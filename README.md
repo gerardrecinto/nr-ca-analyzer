@@ -1,5 +1,7 @@
 # nr-ca-analyzer
 
+**Live site:** [https://gerardrecinto.github.io/nr-ca-analyzer/](https://gerardrecinto.github.io/nr-ca-analyzer/)
+
 > The NR 5G CA analyzer helps turn raw modem logs into evidence about user experience, network quality, and carrier aggregation performance.
 
 Python 3.11+ CLI for parsing and classifying 5G NR Carrier Aggregation events from simulated diagnostic logs. Rule-based classifier with 8 compiled NR5G regex patterns, streaming generator-based parser, stateful CA tracker, and three output reporters.
