@@ -1,0 +1,9 @@
+# SYNTHETIC log, hand written for the demo test plan: two carrier steady transfer
+
+[11:00:00.000] [NR5G-RRC] PCell ESTABLISH: band=n77 pci=101 arfcn=646666 rsrp=-80 rsrq=-9
+[11:00:01.000] [NR5G-RRC] SCell ADD: band=n41 pci=202 arfcn=523020 rsrp=-88 rsrq=-11
+[11:00:01.022] [NR5G-MAC] SCell ACT: band=n41 pci=202 arfcn=523020
+[11:00:10.000] [NR5G-PHY] PDSCH Throughput: CC[PCell-n77]=480 CC[SCell0-n41]=280 total=760 Mbps
+[11:00:20.000] [NR5G-PHY] PDSCH Throughput: CC[PCell-n77]=480 CC[SCell0-n41]=295 total=775 Mbps
+[11:00:30.000] [NR5G-PHY] PDSCH Throughput: CC[PCell-n77]=480 CC[SCell0-n41]=290 total=770 Mbps
+[11:00:31.000] [NR5G-PHY] BLER: cc=PCell-n77 tb=5000 err=300

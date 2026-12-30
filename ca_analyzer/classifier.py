@@ -23,6 +23,9 @@ class CAEvent:
     details: str
     throughput_mbps: int = 0
     rlf_reason: str = ''
+    tb_total: int = 0
+    tb_errors: int = 0
+    pci: int | None = None
 
 
 @dataclass(slots=True)
@@ -71,6 +74,10 @@ class CAEventClassifier:
                 return self._handle_rlf(e)
             case 'PDSCH_THROUGHPUT':
                 return self._handle_throughput(e)
+            case 'BLER':
+                return self._handle_bler(e)
+            case 'SCEL_ACT':
+                return self._handle_scel_act(e)
             case 'MEAS_REPORT':
                 return self._handle_meas_report(e)
             case 'REESTABLISHMENT':
@@ -103,6 +110,7 @@ class CAEventClassifier:
         return CAEvent(
             timestamp=e.timestamp,
             kind='SCEL_ADD',
+            pci=cell.pci,
             pcell=self._state.pcell,
             scells=self._state.snapshot_scells(),
             cc_count=cc,
@@ -162,6 +170,31 @@ class CAEventClassifier:
                 + (f" cause={cause}" if cause else '')
             ),
             rlf_reason=f['reason'],
+        )
+
+    def _handle_scel_act(self, e: LogEntry) -> CAEvent:
+        f = e.fields
+        return CAEvent(
+            timestamp=e.timestamp,
+            kind='SCEL_ACT',
+            pcell=self._state.pcell,
+            scells=self._state.snapshot_scells(),
+            cc_count=self._state.cc_count,
+            details=f"SCell activated: {f['band']} PCI={f['pci']}",
+            pci=f['pci'],
+        )
+
+    def _handle_bler(self, e: LogEntry) -> CAEvent:
+        f = e.fields
+        return CAEvent(
+            timestamp=e.timestamp,
+            kind='BLER',
+            pcell=self._state.pcell,
+            scells=self._state.snapshot_scells(),
+            cc_count=self._state.cc_count,
+            details=f"DL BLER {f['cc']}: {f['err']}/{f['tb']} transport blocks in error",
+            tb_total=f['tb'],
+            tb_errors=f['err'],
         )
 
     def _handle_meas_report(self, e: LogEntry) -> CAEvent:

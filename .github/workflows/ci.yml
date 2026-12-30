@@ -22,3 +22,10 @@ jobs:
         run: |
           pip install pytest
           pytest tests/ -v
+
+      - name: Run demo test plan
+        run: |
+          # the demo plan has one deliberate regression, so exit 1 is the expected result
+          rc=0
+          nr-ca-analyzer run plans/demo_plan.toml --html report.html --json results.json || rc=$?
+          test "$rc" -eq 1

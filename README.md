@@ -1,13 +1,13 @@
 # nr-ca-analyzer
 
-**Live site:** [https://gerardrecinto.github.io/nr-ca-analyzer/](https://gerardrecinto.github.io/nr-ca-analyzer/)
+**Live site:** [https://gerardrecinto.github.io/nr-ca-analyzer/](https://gerardrecinto.github.io/nr-ca-analyzer/) · [test report](https://gerardrecinto.github.io/nr-ca-analyzer/report.html)
 
-> The NR 5G CA analyzer helps turn raw modem logs into evidence about user experience, network quality, and carrier aggregation performance.
+> The NR 5G CA analyzer helps turn diagnostic logs into evidence about user experience, network quality, and carrier aggregation performance.
 
-Python 3.11+ CLI for parsing and classifying 5G NR Carrier Aggregation events from simulated diagnostic logs. Rule-based classifier with 8 compiled NR5G regex patterns, streaming generator-based parser, stateful CA tracker, and three output reporters.
+Python 3.11+ CLI for parsing and classifying 5G NR Carrier Aggregation events from synthetic diagnostic logs, and for running KPI test plans over them. Rule-based classifier with 8 compiled NR5G regex patterns, streaming generator-based parser, stateful CA tracker, and three output reporters.
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-blue?logo=python&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-30%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/CI-pytest-brightgreen)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey)
 ![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Linux-lightgrey)
 
@@ -28,16 +28,16 @@ $ nr-ca-analyzer analyze fixtures/sample_events.log
   09:15:33.415  [CA_STATE_CHANGE]     CA state UP: 1CC → 2CC
   09:15:40.334  [THROUGHPUT]          DL CC[PCell-n77]=450Mbps  CC[SCell0-n41]=280Mbps  total=730Mbps
   09:16:12.556  [SCEL_DEACT]         SCell deactivated: n41 PCI=127 RSRP=-105 dBm reason=LOW_RSRP
-  09:16:45.889  [SCEL_ADD]            SCell added: n78 PCI=789 RSRP=-84 dBm → 2CC active
+  09:16:45.889  [SCEL_ADD]            SCell added: n25 PCI=789 RSRP=-84 dBm → 2CC active
   09:17:45.001  [SCEL_ADD]            SCell added: n41 PCI=127 RSRP=-88 dBm → 3CC active
   09:17:45.004  [CA_STATE_CHANGE]     CA state UP: 2CC → 3CC
-  09:18:10.556  [THROUGHPUT]          DL CC[PCell-n77]=380Mbps  CC[SCell0-n78]=410Mbps  CC[SCell1-n41]=270Mbps  total=1060Mbps
+  09:18:10.556  [THROUGHPUT]          DL CC[PCell-n77]=380Mbps  CC[SCell0-n25]=410Mbps  CC[SCell1-n41]=270Mbps  total=1060Mbps
 ────────────────────────────────────────────────────────────
   Peak CCs:         3
   Peak Throughput:  1060 Mbps
   RLF count:        0
   Final PCell:      n77 PCI=456
-  Active SCells:    n78, n41
+  Active SCells:    n25, n41
 ────────────────────────────────────────────────────────────
 ```
 
@@ -50,7 +50,7 @@ $ nr-ca-analyzer analyze fixtures/sample_rlf.log --format json
 ```json
 {
   "events": [
-    { "timestamp": "09:20:26.445", "kind": "SCEL_DEACT", "details": "SCell deactivated: n78 PCI=789 RSRP=-118 dBm reason=WEAK_SIGNAL" },
+    { "timestamp": "09:20:26.445", "kind": "SCEL_DEACT", "details": "SCell deactivated: n25 PCI=789 RSRP=-118 dBm reason=WEAK_SIGNAL" },
     { "timestamp": "09:20:26.448", "kind": "SCEL_DEACT", "details": "SCell deactivated: n41 PCI=127 RSRP=-121 dBm reason=WEAK_SIGNAL" },
     { "timestamp": "09:20:27.003", "kind": "RLF",        "details": "RLF on n77 PCI=456 reason=T310_EXPIRY cause=BEAM_FAILURE", "rlf_reason": "T310_EXPIRY" }
   ],
@@ -79,10 +79,10 @@ CC breakdown:
   3CC  25.6s  (15.9%)
 
 Band combinations:
-  n77+n78              59.1s  (36.8%)
+  n77+n25              59.1s  (36.8%)
   n77+n41              39.1s  (24.4%)
   n77                  36.7s  (22.9%)
-  n77+n78+n41          25.6s  (15.9%)
+  n77+n25+n41          25.6s  (15.9%)
 
 Peak CCs:        3
 Peak throughput: 1060 Mbps
@@ -113,7 +113,7 @@ RLF events:      0
 │                       ▼                                  │
 │  ┌──────────────────────────────────────────────────┐   │
 │  │     CAEventClassifier                             │   │
-│  │     match/case dispatch, 8 event kinds            │   │
+│  │     match/case dispatch, 10 event kinds            │   │
 │  │     CAState: pcell, scells, peak_cc, rlf_count    │   │
 │  └────────────────────┬─────────────────────────────┘   │
 │                       │ Iterator[CAEvent]                │
@@ -138,11 +138,13 @@ RLF events:      0
 | Kind | Trigger | Key Fields |
 |---|---|---|
 | `PCELL_ESTABLISH` | PCell connection established | band, pci, arfcn, rsrp, rsrq |
-| `SCEL_ADD` | MAC CE SCell add command | band, pci, arfcn, rsrp, rsrq |
-| `SCEL_DEACT` | MAC CE SCell deactivation | band, pci, reason, rsrp |
+| `SCEL_ADD` | SCell added (in NR this is RRC reconfiguration) | band, pci, arfcn, rsrp, rsrq |
+| `SCEL_ACT` | SCell activated (MAC CE in NR) | band, pci |
+| `BLER` | DL transport block error sample | cc, tb, err |
+| `SCEL_DEACT` | SCell deactivated (MAC CE or deactivation timer in NR) | band, pci, reason, rsrp |
 | `CA_STATE_CHANGE` | CA bitmask CC count changes | old_mask, new_mask, cc_count delta |
 | `MEAS_REPORT` | RRC A3/B1 measurement report | event, serving_rsrp, neighbor_rsrp, band |
-| `RLF` | Radio Link Failure (T310 expiry) | cell, pci, reason, rlf_cause |
+| `RLF` | Radio Link Failure (samples use T310 expiry) | cell, pci, reason, rlf_cause |
 | `THROUGHPUT` | PHY PDSCH throughput sample | per-CC Mbps, total Mbps |
 | `REESTABLISHMENT` | RRC reestablishment attempt | target_cell, pci, arfcn |
 
@@ -159,10 +161,55 @@ The parser expects newline-delimited text in this generic diagnostic structure:
 | Subsystem tag | Source layer |
 |---|---|
 | `NR5G-RRC` | Radio Resource Control (connection, measurement, RLF) |
-| `NR5G-MAC` | Medium Access Control (SCell add/deact, CA state bitmap) |
-| `NR5G-PHY` | Physical layer (PDSCH throughput, SINR samples) |
+| `NR5G-MAC` | Medium Access Control (SCell activate/deactivate; the samples also log SCell add and CA state here) |
+| `NR5G-PHY` | Physical layer (PDSCH throughput, BLER samples) |
 
 See `fixtures/` for annotated sample logs covering a CA ramp-up and an RLF scenario. All fixture logs are synthetic examples created for this project; they are not captured field logs, customer data, or internal system output.
+
+---
+
+### 3GPP notes
+
+The line format is invented for this repo. It is not a 3GPP or vendor format.
+
+SCell add and release are RRC procedures (`sCellToAddModList`, TS 38.331). Activation and deactivation use a MAC CE, and deactivation can also come from `sCellDeactivationTimer` (TS 38.321 clause 5.9). Event A3 means a neighbour is offset better than the SpCell (TS 38.331 clause 5.5.4.4). T310 expiry is one of several radio link failure triggers (TS 38.331 clause 5.3.10). The `CA State` bitmask and the `reason` strings are made up for the samples.
+
+---
+
+## Test plans
+
+A plan is a TOML file: objectives, a log, KPI thresholds, and an optional baseline log with allowed drift.
+
+```bash
+nr-ca-analyzer run plans/demo_plan.toml --html report.html --json results.json
+```
+
+```toml
+[[objective]]
+id = "TP-01"
+title = "CA ramps to three carriers"
+log = "../fixtures/plan/rampup.log"
+baseline = "../fixtures/plan/rampup_baseline.log"
+
+[objective.kpi]
+peak_cc = { min = 3 }
+bler_pct = { max = 10.0 }
+
+[objective.regression]
+avg_dl_mbps = 5.0   # percent allowed to get worse
+```
+
+| KPI | Meaning | Better |
+|---|---|---|
+| `avg_dl_mbps`, `peak_dl_mbps`, `min_dl_mbps` | From `PDSCH Throughput` samples | higher |
+| `bler_pct` | Errored / total transport blocks over all `BLER` samples | lower |
+| `ca_time_pct` | Share of log time with 2 or more carriers | higher |
+| `peak_cc` | Most carriers at once | higher |
+| `scell_act_success_pct` | SCell adds followed by an activation for the same PCI | higher |
+| `scell_act_delay_ms` | Mean add-to-activation time in the log. Not the TS 38.133 activation delay | lower |
+| `rlf_count` | Radio link failures | lower |
+
+A KPI with no data fails. Exit code: 0 all pass, 1 any failure, 2 bad plan. The demo plan has one deliberate regression, so it exits 1. All logs under `fixtures/` are synthetic and hand written. Nothing here was measured over the air or in a lab.
 
 ---
 
@@ -211,7 +258,7 @@ Cross-validated in `TestNR5GStrParser`: both parsers run against the same fixtur
 - `cli.main()`: dispatches analyze vs stats subcommand
 
 **Module-level compiled `re.Pattern` constants**
-- 8 patterns compiled once at import time in `parser.py`; avoids per-line recompilation on multi-MB field logs
+- 8 patterns compiled once at import time in `parser.py`; avoids per-line recompilation on multi-MB logs
 
 **`Protocol` for structural subtyping**
 - `LogParser`: both `NR5GLogParser` and `NR5GStrParser` satisfy it without inheritance
@@ -316,6 +363,9 @@ nr-ca-analyzer analyze path/to/nr5g.log --since 09:16:00 --until 09:18:00
 
 # CA efficiency stats
 nr-ca-analyzer stats path/to/nr5g.log
+
+# KPI test plan with HTML report
+nr-ca-analyzer run plans/demo_plan.toml --html report.html
 ```
 
 ---

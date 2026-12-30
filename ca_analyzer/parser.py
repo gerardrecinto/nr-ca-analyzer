@@ -29,6 +29,7 @@ _RLF      = re.compile(
 _PDSCH    = re.compile(
     r'PDSCH Throughput:((?:\s+CC\[\w+-\w+\]=\d+)+)\s+total=(\d+) Mbps'
 )
+_BLER     = re.compile(r'BLER: cc=(\w+-\w+) tb=(\d+) err=(\d+)')
 _REEST    = re.compile(
     r'Reestablishment: target_cell=(\w+) pci=(\d+) arfcn=(\d+)'
 )
@@ -106,6 +107,8 @@ def _classify_and_extract(line: str) -> tuple[str, dict[str, Any]] | None:
         for cc_m in re.finditer(r'CC\[(\w+-\w+)\]=(\d+)', cc_part):
             ccs[cc_m.group(1)] = int(cc_m.group(2))
         return 'PDSCH_THROUGHPUT', {'ccs': ccs, 'total_mbps': int(m.group(2))}
+    if m := _BLER.search(line):
+        return 'BLER', {'cc': m.group(1), 'tb': int(m.group(2)), 'err': int(m.group(3))}
     if m := _REEST.search(line):
         return 'REESTABLISHMENT', {
             'target_cell': m.group(1), 'pci': int(m.group(2)), 'arfcn': int(m.group(3)),
