@@ -1,0 +1,12 @@
+# SYNTHETIC log, hand written for the demo test plan: coverage edge with a link failure
+
+[12:00:00.000] [NR5G-RRC] PCell ESTABLISH: band=n77 pci=101 arfcn=646666 rsrp=-80 rsrq=-9
+[12:00:01.000] [NR5G-RRC] SCell ADD: band=n41 pci=202 arfcn=523020 rsrp=-88 rsrq=-11
+[12:00:01.020] [NR5G-MAC] SCell ACT: band=n41 pci=202 arfcn=523020
+[12:00:08.000] [NR5G-PHY] PDSCH Throughput: CC[PCell-n77]=400 CC[SCell0-n41]=200 total=600 Mbps
+[12:00:14.000] [NR5G-PHY] PDSCH Throughput: CC[PCell-n77]=150 CC[SCell0-n41]=80 total=230 Mbps
+[12:00:15.000] [NR5G-PHY] BLER: cc=PCell-n77 tb=3000 err=540
+[12:00:16.000] [NR5G-MAC] SCell DEACT: band=n41 pci=202 arfcn=523020 reason=WEAK_SIGNAL rsrp=-119
+[12:00:17.000] [NR5G-RRC] RLF: cell=n77 pci=101 arfcn=646666 reason=T310_EXPIRY rlf_cause=OUT_OF_SYNC
+[12:00:19.000] [NR5G-RRC] PCell ESTABLISH: band=n77 pci=111 arfcn=646666 rsrp=-104 rsrq=-14
+[12:00:24.000] [NR5G-PHY] PDSCH Throughput: CC[PCell-n77]=210 total=210 Mbps

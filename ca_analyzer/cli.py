@@ -1,11 +1,14 @@
 from __future__ import annotations
 import argparse
+import json
 import sys
 from pathlib import Path
 from .parser import NR5GLogParser
 from .classifier import CAEventClassifier
 from .reporter import TerminalReporter, JSONReporter, CSVReporter, StatsReporter
 from .stats import compute_stats
+from .testplan import PlanError, run_plan, to_dict
+from .html_report import render_html
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -45,6 +48,11 @@ def _build_parser() -> argparse.ArgumentParser:
     stats_cmd = sub.add_parser('stats', help='CA efficiency breakdown for a log file')
     stats_cmd.add_argument('log', type=Path, help='Path to NR5G log file')
 
+    run = sub.add_parser('run', help='Run a test plan (TOML) and judge KPIs')
+    run.add_argument('plan', type=Path, help='Path to test plan')
+    run.add_argument('--html', type=Path, help='Write a static HTML report')
+    run.add_argument('--json', type=Path, help='Write results as JSON')
+
     return p
 
 
@@ -57,6 +65,8 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_analyze(args)
         case 'stats':
             return _cmd_stats(args)
+        case 'run':
+            return _cmd_run(args)
         case _:
             parser.print_help()
             return 1
@@ -114,6 +124,27 @@ def _cmd_stats(args: argparse.Namespace) -> int:
     events = list(classifier.classify(NR5GLogParser().parse(args.log)))
     StatsReporter().report(compute_stats(events), sys.stdout)
     return 0
+
+
+def _cmd_run(args: argparse.Namespace) -> int:
+    """Exit 0 if every objective passes, 1 on any failure, 2 on a bad plan."""
+    try:
+        result = run_plan(args.plan)
+    except PlanError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    for obj in result.objectives:
+        print(f"{'PASS' if obj.passed else 'FAIL'}  {obj.id}  {obj.title}")
+        for c in obj.checks:
+            if not c.passed:
+                print(f"      {c.kpi}: {c.reason}")
+    passed = sum(o.passed for o in result.objectives)
+    print(f"{passed}/{len(result.objectives)} objectives passed")
+    if args.json:
+        args.json.write_text(json.dumps(to_dict(result), indent=2) + '\n')
+    if args.html:
+        args.html.write_text(render_html(result), encoding='utf-8')
+    return 0 if result.passed else 1
 
 
 if __name__ == '__main__':

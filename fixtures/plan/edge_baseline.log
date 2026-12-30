@@ -1,0 +1,9 @@
+# SYNTHETIC log, hand written for the demo test plan: coverage edge, previous build held the link
+
+[12:00:00.000] [NR5G-RRC] PCell ESTABLISH: band=n77 pci=101 arfcn=646666 rsrp=-80 rsrq=-9
+[12:00:01.000] [NR5G-RRC] SCell ADD: band=n41 pci=202 arfcn=523020 rsrp=-88 rsrq=-11
+[12:00:01.020] [NR5G-MAC] SCell ACT: band=n41 pci=202 arfcn=523020
+[12:00:08.000] [NR5G-PHY] PDSCH Throughput: CC[PCell-n77]=400 CC[SCell0-n41]=240 total=640 Mbps
+[12:00:14.000] [NR5G-PHY] PDSCH Throughput: CC[PCell-n77]=150 CC[SCell0-n41]=180 total=330 Mbps
+[12:00:15.000] [NR5G-PHY] BLER: cc=PCell-n77 tb=3000 err=300
+[12:00:24.000] [NR5G-PHY] PDSCH Throughput: CC[PCell-n77]=210 total=210 Mbps

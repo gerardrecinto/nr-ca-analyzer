@@ -133,27 +133,27 @@ html.pl pre{position:relative}
 pre:hover .pl-copy,.pl-copy:focus{opacity:1}
 @media (hover:none){.pl-copy{opacity:1}}
 html.pl header,html.pl nav{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-@media (prefers-reduced-motion:reduce){.pl-bg i,html.pl h1{animation:none}html.pl .pl-hide{opacity:1;transform:none;transition:none}.pl-bar{display:none}}
+@media (prefers-reduced-motion:reduce){.pl-bg i,html.pl h1{animation:none!important}html.pl .pl-hide{opacity:1;transform:none;transition:none}.pl-bar{display:none}}
 /* polish:end */
 </style>
 </head>
 <body>
 <nav><div class="wrap">
   <a class="logo" href="#top"><i></i>nr-ca-analyzer</a>
-  <div class="links"><a href="#try" class="hide-s">Try it</a><a href="#install" class="hide-s">Install</a><a class="btn" href="https://github.com/gerardrecinto/nr-ca-analyzer">GitHub</a></div>
+  <div class="links"><a href="report.html">Test report</a><a href="#try" class="hide-s">Try it</a><a href="#install" class="hide-s">Install</a><a class="btn" href="https://github.com/gerardrecinto/nr-ca-analyzer">GitHub</a></div>
 </div></nav>
 
 <header class="hero" id="top"><div class="wrap">
   <h1>See which carriers were up, and <em>when the link dropped</em>.</h1>
   <p class="lede">A Python CLI that turns 5G NR diagnostic logs into evidence: which cells were aggregated, how throughput moved, and when a radio link failed. Streaming parser, stateful tracker, terminal, JSON and CSV output.</p>
-  <div class="cta"><a class="btn primary" href="#try">Analyze a log</a><a class="btn" href="#install">Run it locally</a></div>
-  <div class="stats"><div><b>8</b>event kinds parsed</div><div><b>3</b>output formats</div><div><b>0</b>uploads from this page</div></div>
+  <div class="cta"><a class="btn primary" href="report.html">See the test report</a><a class="btn" href="#try">Analyze a log</a><a class="btn" href="#install">Run it locally</a></div>
+  <div class="stats"><div><b>10</b>event kinds reported</div><div><b>3</b>output formats</div><div><b>0</b>uploads from this page</div></div>
 </div></header>
 
 
 <section id="try"><div class="wrap">
-  <h2>Paste a modem log, see the carrier aggregation story</h2>
-  <p class="sub">The real parser, event classifier and stats code run in your browser. The two sample logs are the simulated lab excerpts shipped in the repo, not captures from a real network. Edit them or paste your own in the same format.</p>
+  <h2>Paste a diagnostic log, see the carrier aggregation story</h2>
+  <p class="sub">The real parser, event classifier and stats code run in your browser. The two sample logs are the synthetic excerpts shipped in the repo, not captures from a modem, lab or network. Edit them or paste your own in the same format.</p>
   <div class="lab">
     <div class="card">
       <h3><span>diagnostic.log</span><span class="tools" role="group" aria-label="Sample logs"><button class="chip" data-s="events" aria-pressed="true">CA build-up</button><button class="chip" data-s="rlf" aria-pressed="false">Radio link failure</button></span></h3>
@@ -177,7 +177,7 @@ html.pl header,html.pl nav{backdrop-filter:blur(12px);-webkit-backdrop-filter:bl
   <h2>How it works</h2>
   <p class="sub">A streaming parser feeds a stateful tracker. The tracker always knows which cells are up.</p>
   <div class="steps">
-    <div class="step"><div class="n">1</div><h3>Parse as a stream</h3><p>Compiled regexes turn each log line into a typed entry: cell add and deactivate, CA state change, measurement report, throughput, RLF and re-establishment. Lines are read one at a time.</p></div>
+    <div class="step"><div class="n">1</div><h3>Parse as a stream</h3><p>Compiled regexes turn each log line into a typed entry: cell add, activate and deactivate, BLER, CA state change, measurement report, throughput, RLF and re-establishment. Lines are read one at a time.</p></div>
     <div class="step"><div class="n">2</div><h3>Track CA state</h3><p>The classifier keeps the primary cell and secondary cells as events arrive, so every event carries the component carrier count at that moment.</p></div>
     <div class="step"><div class="n">3</div><h3>Report three ways</h3><p>A terminal view, JSON and CSV for pipelines, and a CA efficiency report with time per carrier count and per band combination.</p></div>
   </div>
@@ -185,14 +185,15 @@ html.pl header,html.pl nav{backdrop-filter:blur(12px);-webkit-backdrop-filter:bl
 
 <section id="install" class="install"><div class="wrap">
   <h2>Run it on your own logs</h2>
-  <p class="sub">Python 3.11 or later. Standard library only.</p>
+  <p class="sub">Python 3.11 or later. Standard library only. The sample and plan files are in the repo, so clone it to run these.</p>
   <div class="cols2">
     <div>
 <pre>pip install git+https://github.com/gerardrecinto/nr-ca-analyzer
 
 nr-ca-analyzer analyze fixtures/sample_events.log
 nr-ca-analyzer analyze fixtures/sample_rlf.log --format json
-nr-ca-analyzer stats fixtures/sample_events.log</pre>
+nr-ca-analyzer stats fixtures/sample_events.log
+nr-ca-analyzer run plans/demo_plan.toml --html report.html</pre>
     </div>
     <div>
 <pre>nr-ca-analyzer analyze log.txt --band n41,n78
@@ -208,7 +209,7 @@ nr-ca-analyzer analyze log.txt --since 09:15:30 --until 09:16:45</pre>
     <strong>About this demo</strong>
     <ul>
       <li>It reads a text format the repo defines for simulated diagnostic logs. It does not decode a vendor's binary modem trace.</li>
-      <li>The sample logs are lab-style examples, so the numbers describe those examples, not any real network.</li>
+      <li>Every sample log is synthetic and written by hand, so the numbers describe those files, not any device or network.</li>
     </ul>
   </div>
 </div></section>

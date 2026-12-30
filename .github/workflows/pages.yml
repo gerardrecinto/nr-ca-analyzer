@@ -3,7 +3,7 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", "ca_analyzer/**", "fixtures/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "ca_analyzer/**", "fixtures/**", "plans/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -24,6 +24,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Assemble site
         run: |
           mkdir -p _site/py _site/logs
@@ -31,6 +34,9 @@ jobs:
           for f in __init__ parser parser_str classifier reporter stats; do cp ca_analyzer/$f.py _site/py/; done
           cp fixtures/sample_events.log fixtures/sample_rlf.log _site/logs/
           touch _site/.nojekyll
+          # exit 1 means an objective failed, which the demo plan does on purpose
+          python -m ca_analyzer.cli run plans/demo_plan.toml --html _site/report.html || test $? -eq 1
+          test -s _site/report.html
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

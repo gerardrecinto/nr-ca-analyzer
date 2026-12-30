@@ -1,0 +1,45 @@
+name = "Synthetic NR CA integration plan"
+
+[[objective]]
+id = "TP-01"
+title = "CA ramps to three carriers"
+log = "../fixtures/plan/rampup.log"
+baseline = "../fixtures/plan/rampup_baseline.log"
+
+[objective.kpi]
+peak_cc = { min = 3 }
+scell_act_success_pct = { min = 100 }
+scell_act_delay_ms = { max = 50 }
+bler_pct = { max = 10.0 }
+
+[objective.regression]
+avg_dl_mbps = 5.0
+bler_pct = 10.0
+
+[[objective]]
+id = "TP-02"
+title = "Two carrier transfer holds throughput"
+log = "../fixtures/plan/steady.log"
+baseline = "../fixtures/plan/steady_baseline.log"
+
+[objective.kpi]
+min_dl_mbps = { min = 700 }
+ca_time_pct = { min = 90 }
+rlf_count = { max = 0 }
+
+[objective.regression]
+avg_dl_mbps = 5.0
+
+[[objective]]
+id = "TP-03"
+title = "Coverage edge keeps the link"
+log = "../fixtures/plan/edge.log"
+baseline = "../fixtures/plan/edge_baseline.log"
+
+[objective.kpi]
+rlf_count = { max = 0 }
+bler_pct = { max = 10.0 }
+
+[objective.regression]
+avg_dl_mbps = 10.0
+ca_time_pct = 10.0

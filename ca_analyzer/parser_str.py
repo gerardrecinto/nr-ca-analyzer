@@ -113,6 +113,10 @@ def _classify_str(line: str) -> tuple[str, dict[str, Any]] | None:
             remaining = remaining[sp:] if sp != -1 else ''
         return 'PDSCH_THROUGHPUT', {'ccs': ccs, 'total_mbps': int(kv['total'])}
 
+    if 'BLER:' in line:
+        kv = _kv(line)
+        return 'BLER', {'cc': kv['cc'], 'tb': int(kv['tb']), 'err': int(kv['err'])}
+
     if 'Reestablishment:' in line:
         kv = _kv(line)
         return 'REESTABLISHMENT', {

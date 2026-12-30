@@ -4,7 +4,7 @@ from .classifier import CAEvent, CAEventClassifier
 from .reporter import TerminalReporter, JSONReporter, CSVReporter, StatsReporter
 from .stats import CAStats, compute_stats
 
-__version__ = "0.1.0"
+__version__ = "0.4.0"
 __all__ = [
     "LogEntry", "NR5GLogParser", "NR5GStrParser",
     "CAEvent", "CAEventClassifier",

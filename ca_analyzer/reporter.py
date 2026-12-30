@@ -23,6 +23,8 @@ _KIND_COLOR = {
     'THROUGHPUT':      _DIM,
     'REESTABLISHMENT': _YELLOW,
     'MEAS_REPORT':     _GREEN,
+    'SCEL_ACT':        _GREEN,
+    'BLER':            _DIM,
 }
 
 

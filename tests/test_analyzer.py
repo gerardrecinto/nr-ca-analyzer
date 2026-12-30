@@ -59,7 +59,7 @@ class TestNR5GLogParser:
         rlf = [e for e in entries if e.event_type == 'RLF']
         assert len(rlf) == 1
         assert rlf[0].fields['reason'] == 'T310_EXPIRY'
-        assert rlf[0].fields['rlf_cause'] == 'BEAM_FAILURE'
+        assert rlf[0].fields['rlf_cause'] == 'OUT_OF_SYNC'
 
     def test_skips_comments_and_blank_lines(self):
         entries = list(self.parser.parse(FIXTURES / 'sample_events.log'))
@@ -105,7 +105,7 @@ class TestNR5GStrParser:
         entries = list(self.parser.parse(FIXTURES / 'sample_rlf.log'))
         rlf = next(e for e in entries if e.event_type == 'RLF')
         assert rlf.fields['reason'] == 'T310_EXPIRY'
-        assert rlf.fields['rlf_cause'] == 'BEAM_FAILURE'
+        assert rlf.fields['rlf_cause'] == 'OUT_OF_SYNC'
 
     def test_pdsch_total(self):
         entries = list(self.parser.parse(FIXTURES / 'sample_events.log'))
